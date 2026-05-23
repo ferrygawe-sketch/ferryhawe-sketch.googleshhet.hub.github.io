@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel KOL H818 v.2.1</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Plus Jakarta Sans) -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- jsPDF & AutoTable for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f0fdf4; /* Light emerald hue */
+        }
+        /* CSS Hacks to Override Blogger Elements completely */
+        #header-wrapper, .header-outer, #sidebar-wrapper, .sidebar, #comment-editor, 
+        .comments, .blog-pager, .post-footer, #footer-wrapper, .footer {
+            display: none !important;
+            height: 0 !important;
+            opacity: 0 !important;
+        }
+        .main-outer, .post, .post-body, .blog-posts {
+            padding: 0 !important;
+            margin: 0 !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        .blogger-app-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 99999;
+            background-color: #f0fdf4;
+            overflow-y: auto;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f0fdf4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-emerald-50 text-gray-800 antialiased min-h-screen">
+
+    <!-- Blogger Hidden Post Thumbnail & Metadata (SEO/Requirements) -->
+    <div style="display: none; visibility: hidden;">
+        <img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=500&q=80" alt="Panel KOL H818 Thumbnail">
+        <h1>Panel KOL H818 v.2.1 - Sistem Manajemen Affiliator Terbaik</h1>
+        <p>Aplikasi monitoring, edit, dan input data KOL TikTok dan Shopee dengan manajemen PIC terpadu.</p>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="blogger-app-container flex flex-col">
+
+        <!-- CONFIGURATION BLOCK -->
+        <script>
+            // KONFIGURASI APLIKASI
+            // UBAH IS_PREVIEW KE false JIKA AKAN DI-DEPLOY KE WEBAPP GAS & BLOGGER
+            const IS_PREVIEW = false; 
+            const GAS_URL = "https://script.google.com/macros/s/AKfycbwOdEN5iYzLoiJBeRhcdhKEBzN-MOhvCP_mS53OD4renP1My8LM-ohMy2Mxe7J-oeeD/exec";
+        </script>
+
+        <!-- APP LOADING OVERLAY -->
+        <div id="appLoading" class="fixed inset-0 bg-emerald-950/40 backdrop-blur-sm z-[999999] flex items-center justify-center transition-all duration-300 hidden">
+            <div class="bg-white p-6 rounded-2xl shadow-2xl flex flex-col items-center max-w-xs w-full mx-4">
+                <div class="animate-spin rounded-full h-12 w-12 border-4 border-emerald-600 border-t-transparent mb-4"></div>
+                <p id="loadingText" class="text-emerald-900 font-semibold text-center">Menghubungkan ke server...</p>
+            </div>
+        </div>
+
+        <!-- 1. LOGIN SCREEN -->
+        <div id="loginSection" class="flex-1 flex items-center justify-center p-4">
+            <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-emerald-100 overflow-hidden transform transition-all duration-300">
+                <div class="bg-gradient-to-br from-emerald-600 to-teal-800 p-8 text-center relative">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-10 -mt-10"></div>
+                    <div class="inline-flex p-3 bg-white/10 backdrop-blur-md rounded-2xl mb-4 text-white shadow-inner">
+                        <i class="fa-solid fa-users-gear text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white tracking-tight">PANEL KOL H818</h2>
+                    <p class="text-emerald-100 text-sm mt-1">Management Console & Dashboard v.2.1</p>
+                </div>
+                
+                <form id="loginForm" class="p-8 space-y-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-emerald-900 mb-1.5" for="username">Username</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-emerald-600">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input type="text" id="username" required class="block w-full pl-10 pr-4 py-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-emerald-50/50 text-gray-800 transition duration-150" placeholder="Masukkan username">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-emerald-900 mb-1.5" for="password">Password</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-emerald-600">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="password" required class="block w-full pl-10 pr-4 py-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-emerald-50/50 text-gray-800 transition duration-150" placeholder="••••••••">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-emerald-600/20 hover:shadow-emerald-700/30 transition-all duration-150 transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-right-to-bracket mr-2"></i> Masuk Ke Panel
+                    </button>
+                    
+                    <div class="text-center text-xs text-emerald-700 bg-emerald-50 p-3 rounded-lg border border-emerald-100 mt-4">
+                        <span class="font-semibold text-emerald-800"><i class="fa-solid fa-circle-info mr-1"></i> Preview Mode Config:</span><br>
+                        Admin (admin / edudigital) &bull; User (peserta / edudigital)
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 2. APP WORKSPACE (Hidden initially) -->
+        <div id="appWorkspace" class="hidden flex-1 flex flex-col min-h-screen">
+            <!-- Header Nav -->
+            <header class="bg-gradient-to-r from-emerald-800 to-teal-950 text-white shadow-lg sticky top-0 z-40">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-emerald-500 p-2.5 rounded-xl text-white shadow-inner">
+                            <i class="fa-solid fa-chart-line text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-extrabold text-lg sm:text-xl tracking-tight leading-none">PANEL KOL H818</h1>
+                            <span class="text-xs text-emerald-300 font-medium">Affiliator Hub v.2.1</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <div class="bg-emerald-900/60 border border-emerald-700/50 px-4 py-1.5 rounded-xl flex items-center gap-2">
+                            <i class="fa-solid fa-user-shield text-emerald-400"></i>
+                            <div class="text-left text-xs">
+                                <div class="font-bold text-emerald-50" id="userDisplayName">Ferry (Admin)</div>
+                                <div class="text-emerald-300 text-[10px] uppercase font-bold tracking-wider" id="userRoleBadge">ADMIN</div>
+                            </div>
+                        </div>
+                        <button id="logoutBtn" class="bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white p-2.5 rounded-xl shadow transition duration-150" title="Keluar">
+                            <i class="fa-solid fa-power-off text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Navigation Tabs & Layout -->
+            <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+                <!-- Navigation Menu Buttons -->
+                <div class="flex flex-wrap gap-2.5 bg-emerald-100/50 border border-emerald-200 p-1.5 rounded-2xl">
+                    <button data-target="tabDashboard" class="tab-btn flex-1 min-w-[120px] bg-emerald-700 text-white shadow-md font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition duration-150">
+                        <i class="fa-solid fa-table-list"></i> Dashboard & Stat
+                    </button>
+                    <button data-target="tabInputTiktok" class="tab-btn flex-1 min-w-[120px] hover:bg-emerald-600/10 text-emerald-800 hover:text-emerald-950 font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition duration-150">
+                        <i class="fa-brands fa-tiktok"></i> Input TikTok
+                    </button>
+                    <button data-target="tabInputShopee" class="tab-btn flex-1 min-w-[120px] hover:bg-emerald-600/10 text-emerald-800 hover:text-emerald-950 font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition duration-150">
+                        <i class="fa-solid fa-bag-shopping"></i> Input Shopee
+                    </button>
+                </div>
+
+                <!-- ALERT BOX -->
+                <div id="alertBox" class="hidden rounded-xl p-4 border flex items-start gap-3 transform transition-all duration-300">
+                    <div id="alertIcon" class="text-lg"></div>
+                    <div class="flex-1">
+                        <h4 id="alertTitle" class="font-bold text-sm">Informasi</h4>
+                        <p id="alertMsg" class="text-xs mt-0.5"></p>
+                    </div>
+                    <button onclick="document.getElementById('alertBox').classList.add('hidden')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <!-- SECTION 1: DASHBOARD & STATS -->
+                <div id="tabDashboard" class="tab-content flex flex-col gap-6">
+                    
+                    <!-- Platform Selector & Admin Statistics -->
+                    <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm p-6">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+                            <div>
+                                <h3 class="font-bold text-lg text-emerald-950"><i class="fa-solid fa-chart-pie mr-2 text-emerald-600"></i>Statistik Monitoring KOL</h3>
+                                <p class="text-xs text-gray-500 mt-0.5">Data ringkasan kinerja berdasarkan platform dan status sample (Semua Data PIC)</p>
+                            </div>
+                            <!-- Switch Platform Stat -->
+                            <div class="flex p-1 bg-emerald-50 rounded-xl border border-emerald-100 self-stretch sm:self-auto">
+                                <button id="statTabTiktok" class="flex-1 sm:flex-none px-4 py-2 font-bold text-xs rounded-lg bg-emerald-600 text-white shadow transition-all duration-150 flex items-center gap-1.5 justify-center">
+                                    <i class="fa-brands fa-tiktok"></i> TikTok
+                                </button>
+                                <button id="statTabShopee" class="flex-1 sm:flex-none px-4 py-2 font-semibold text-xs rounded-lg text-emerald-800 hover:bg-emerald-600/10 transition-all duration-150 flex items-center gap-1.5 justify-center">
+                                    <i class="fa-solid fa-bag-shopping"></i> Shopee
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Stat Cards Grid -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="statsGrid">
+                            <!-- Cards populated dynamically -->
+                            <div class="bg-gradient-to-br from-emerald-50 to-emerald-100/50 border border-emerald-100 rounded-2xl p-4 flex flex-col justify-between">
+                                <span class="text-xs font-semibold text-emerald-800 tracking-wider uppercase">Total KOL</span>
+                                <span class="text-3xl font-extrabold text-emerald-950 mt-2" id="statTotalKOL">0</span>
+                            </div>
+                            <div class="bg-gradient-to-br from-teal-50 to-teal-100/50 border border-teal-100 rounded-2xl p-4 flex flex-col justify-between">
+                                <span class="text-xs font-semibold text-teal-800 tracking-wider uppercase">Status Respon</span>
+                                <span class="text-3xl font-extrabold text-teal-950 mt-2" id="statRespon">0</span>
+                            </div>
+                            <div class="bg-gradient-to-br from-amber-50 to-amber-100/50 border border-amber-100 rounded-2xl p-4 flex flex-col justify-between">
+                                <span class="text-xs font-semibold text-amber-800 tracking-wider uppercase">Proses Sample</span>
+                                <span class="text-3xl font-extrabold text-amber-950 mt-2" id="statProses">0</span>
+                            </div>
+                            <div class="bg-gradient-to-br from-blue-50 to-blue-100/50 border border-blue-100 rounded-2xl p-4 flex flex-col justify-between">
+                                <span class="text-xs font-semibold text-blue-800 tracking-wider uppercase">Sudah Dikirim</span>
+                                <span class="text-3xl font-extrabold text-blue-950 mt-2" id="statDikirim">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Data Table Panel -->
+                    <div class="bg-white rounded-3xl border border-emerald-100 shadow-sm overflow-hidden flex flex-col">
+                        <!-- Controls Bar -->
+                        <div class="p-6 border-b border-emerald-50 bg-gradient-to-b from-white to-emerald-50/20 flex flex-col gap-4">
+                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                                <div>
+                                    <h3 class="font-bold text-lg text-emerald-950 flex items-center gap-2">
+                                        <i class="fa-solid fa-database text-emerald-600"></i>
+                                        Database KOL (<span id="tablePlatformName">TikTok</span>)
+                                    </h3>
+                                    <p class="text-xs text-gray-500 mt-0.5">Menampilkan Tanggal, Username Affiliator, PIC, dan Status Sample (Semua User dapat melihat data lengkap untuk menghindari double chat)</p>
+                                </div>
+                                <!-- Exports -->
+                                <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                                    <button onclick="exportToExcel()" class="flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                                        <i class="fa-solid fa-file-excel"></i> Excel
+                                    </button>
+                                    <button onclick="exportToPDF()" class="flex-1 md:flex-none bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                                        <i class="fa-solid fa-file-pdf"></i> PDF
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Search & Filter Row -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div class="relative md:col-span-2">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-emerald-600">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                    </span>
+                                    <input type="text" id="tableSearch" oninput="filterTable()" class="block w-full pl-9 pr-4 py-2.5 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-white text-xs" placeholder="Cari berdasarkan Username Affiliator, PIC, Marketplace, dll...">
+                                </div>
+                                <select id="filterStatus" onchange="filterTable()" class="block w-full py-2.5 px-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-white text-xs">
+                                    <option value="">Semua Status Sample</option>
+                                    <option value="Belum Proses">Belum Proses</option>
+                                    <option value="Proses">Proses</option>
+                                    <option value="Sudah Di Kirim">Sudah Di Kirim</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Table Wrapper -->
+                        <div class="overflow-x-auto w-full">
+                            <table class="w-full text-left border-collapse" id="mainKOLTable">
+                                <thead>
+                                    <tr class="bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider">
+                                        <th class="py-3.5 px-6">Tanggal</th>
+                                        <th class="py-3.5 px-6">Username Affiliator</th>
+                                        <th class="py-3.5 px-6">PIC</th>
+                                        <th class="py-3.5 px-6">Status Sample</th>
+                                        <th class="py-3.5 px-6 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-emerald-50 text-xs text-gray-700" id="tableBody">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                            <div id="noDataMessage" class="hidden p-8 text-center text-gray-500">
+                                <i class="fa-solid fa-folder-open text-4xl text-emerald-200 mb-2"></i>
+                                <p class="text-sm">Tidak ada data KOL yang cocok.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: INPUT DATA TIKTOK -->
+                <div id="tabInputTiktok" class="tab-content hidden">
+                    <div class="bg-white rounded-3xl border border-emerald-100 shadow-sm overflow-hidden">
+                        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 p-6 text-white">
+                            <h3 class="font-extrabold text-lg flex items-center gap-2"><i class="fa-brands fa-tiktok"></i> Form Input Data KOL TikTok</h3>
+                            <p class="text-xs text-emerald-100 mt-1">Isi formulir pendaftaran KOL baru untuk platform TikTok</p>
+                        </div>
+                        
+                        <form id="tiktokForm" class="p-6 md:p-8 space-y-6" onsubmit="handleTiktokSubmit(event)">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Tanggal</label>
+                                    <input type="date" required id="tk_tanggal" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Username Affiliator</label>
+                                    <input type="text" required id="tk_username" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs" placeholder="Masukkan username">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Level</label>
+                                    <select required id="tk_level" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs">
+                                        <option value="">Pilih Level (1-8)</option>
+                                        <option value="1">Level 1</option>
+                                        <option value="2">Level 2</option>
+                                        <option value="3">Level 3</option>
+                                        <option value="4">Level 4</option>
+                                        <option value="5">Level 5</option>
+                                        <option value="6">Level 6</option>
+                                        <option value="7">Level 7</option>
+                                        <option value="8">Level 8</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">WhatsApp</label>
+                                    <input type="text" required id="tk_whatsapp" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs" placeholder="Contoh: 08123456789">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Jenis Sample</label>
+                                    <input type="text" required id="tk_jenis_sample" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs" placeholder="Masukkan jenis sample">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">GMV</label>
+                                    <input type="text" required id="tk_gmv" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs" placeholder="Contoh: 10JT-50JT / 120JT">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Marketplace</label>
+                                    <select required id="tk_marketplace" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs">
+                                        <option value="">Pilih Marketplace</option>
+                                        <option value="TK003">TK003</option>
+                                        <option value="TK011">TK011</option>
+                                        <!-- Will populate TKH808-1 to 50 programmatically -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">PIC</label>
+                                    <input type="text" readonly id="tk_pic" class="block w-full p-3 border border-emerald-100 rounded-xl bg-gray-100 text-gray-500 text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Status Chat</label>
+                                    <select required id="tk_status_chat" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs">
+                                        <option value="Respon">Respon</option>
+                                        <option value="Tidak Respon">Tidak Respon</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Status Sample</label>
+                                    <select required id="tk_status_sample" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs">
+                                        <option value="Belum Proses">Belum Proses</option>
+                                        <option value="Proses">Proses</option>
+                                        <option value="Sudah Di Kirim">Sudah Di Kirim</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Video Links Accordion Frame -->
+                            <div class="border border-emerald-100 rounded-2xl p-4 bg-emerald-50/30">
+                                <h4 class="font-bold text-xs uppercase tracking-wider text-emerald-900 mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-link text-emerald-600"></i> Link Video Dokumentasi (Input Hingga 10 Link)
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <!-- Loop for 10 Links -->
+                                    <script>
+                                        for(let i=1; i<=10; i++) {
+                                            document.write(`
+                                                <div>
+                                                    <label class="block text-[10px] font-bold text-gray-500 mb-1">Link Video ${i}</label>
+                                                    <input type="url" id="tk_link${i}" class="block w-full p-2.5 border border-emerald-100 rounded-lg focus:ring-1 focus:ring-emerald-500 text-xs" placeholder="https://...">
+                                                </div>
+                                            `);
+                                        }
+                                    </script>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-4 rounded-xl shadow-lg transition duration-150">
+                                <i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan Data TikTok
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: INPUT DATA SHOPEE -->
+                <div id="tabInputShopee" class="tab-content hidden">
+                    <div class="bg-white rounded-3xl border border-emerald-100 shadow-sm overflow-hidden">
+                        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 p-6 text-white">
+                            <h3 class="font-extrabold text-lg flex items-center gap-2"><i class="fa-solid fa-bag-shopping"></i> Form Input Data KOL Shopee</h3>
+                            <p class="text-xs text-emerald-100 mt-1">Isi formulir pendaftaran KOL baru untuk platform Shopee</p>
+                        </div>
+                        
+                        <form id="shopeeForm" class="p-6 md:p-8 space-y-6" onsubmit="handleShopeeSubmit(event)">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Tanggal</label>
+                                    <input type="date" required id="sp_tanggal" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Username Affiliator</label>
+                                    <input type="text" required id="sp_username" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs" placeholder="Masukkan username">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">WhatsApp</label>
+                                    <input type="text" required id="sp_whatsapp" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs" placeholder="Contoh: 08123456789">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Jenis Sample</label>
+                                    <input type="text" required id="sp_jenis_sample" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs" placeholder="Masukkan jenis sample">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">GMV</label>
+                                    <input type="text" required id="sp_gmv" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs" placeholder="Contoh: 10JT-50JT / 120JT">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Marketplace</label>
+                                    <select required id="sp_marketplace" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs">
+                                        <option value="">Pilih Marketplace</option>
+                                        <!-- Will populate Shopee 1 to 50 programmatically -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">PIC</label>
+                                    <input type="text" readonly id="sp_pic" class="block w-full p-3 border border-emerald-100 rounded-xl bg-gray-100 text-gray-500 text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Status Chat</label>
+                                    <select required id="sp_status_chat" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs">
+                                        <option value="Respon">Respon</option>
+                                        <option value="Tidak Respon">Tidak Respon</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Status Sample</label>
+                                    <select required id="sp_status_sample" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs">
+                                        <option value="Belum Proses">Belum Proses</option>
+                                        <option value="Proses">Proses</option>
+                                        <option value="Sudah Di Kirim">Sudah Di Kirim</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Kode Permintaan Sample</label>
+                                    <input type="text" required id="sp_kode_permintaan" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20 text-xs" placeholder="Masukkan kode permintaan">
+                                </div>
+                            </div>
+
+                            <!-- Video Links Accordion Frame -->
+                            <div class="border border-emerald-100 rounded-2xl p-4 bg-emerald-50/30">
+                                <h4 class="font-bold text-xs uppercase tracking-wider text-emerald-900 mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-link text-emerald-600"></i> Link Video Dokumentasi (Input Hingga 10 Link)
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <!-- Loop for 10 Links -->
+                                    <script>
+                                        for(let i=1; i<=10; i++) {
+                                            document.write(`
+                                                <div>
+                                                    <label class="block text-[10px] font-bold text-gray-500 mb-1">Link Video ${i}</label>
+                                                    <input type="url" id="sp_link${i}" class="block w-full p-2.5 border border-emerald-100 rounded-lg focus:ring-1 focus:ring-emerald-500 text-xs" placeholder="https://...">
+                                                </div>
+                                            `);
+                                        }
+                                    </script>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-4 rounded-xl shadow-lg transition duration-150">
+                                <i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan Data Shopee
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- 3. MODAL: VIEW DETAILS -->
+        <div id="detailModal" class="fixed inset-0 bg-emerald-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden transition-all duration-300">
+            <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[85vh] overflow-y-auto shadow-2xl border border-emerald-100 transform scale-95 opacity-0 transition-all duration-300" id="detailModalContent">
+                <!-- Header -->
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 text-white sticky top-0 flex items-center justify-between z-10">
+                    <div>
+                        <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full uppercase font-extrabold tracking-wider" id="detailBadgePlatform">TikTok</span>
+                        <h3 class="text-xl font-extrabold mt-1" id="detailTitleUsername">@username</h3>
+                    </div>
+                    <button onclick="closeModal('detailModal')" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-circle-xmark"></i></button>
+                </div>
+                <!-- Content Body -->
+                <div class="p-6 md:p-8 space-y-6">
+                    <div class="grid grid-cols-2 gap-4 bg-emerald-50/40 p-5 rounded-2xl border border-emerald-100/50">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-emerald-800">Tanggal Input</span>
+                            <p class="font-semibold text-sm text-gray-800" id="detailTanggal">-</p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-emerald-800">PIC</span>
+                            <p class="font-semibold text-sm text-gray-800" id="detailPIC">-</p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-emerald-800">WhatsApp</span>
+                            <p class="font-semibold text-sm text-emerald-700 hover:underline" id="detailWAContainer">
+                                <a href="" id="detailWALink" target="_blank"><i class="fa-brands fa-whatsapp text-emerald-600 mr-1 text-base"></i> <span id="detailWA"></span></a>
+                            </p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-emerald-800">GMV</span>
+                            <p class="font-semibold text-sm text-gray-800" id="detailGMV">-</p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-emerald-800">Marketplace</span>
+                            <p class="font-semibold text-sm text-gray-800" id="detailMarketplace">-</p>
+                        </div>
+                        <div id="detailLevelContainer">
+                            <span class="text-[10px] font-bold uppercase text-emerald-800">Level KOL</span>
+                            <p class="font-semibold text-sm text-gray-800" id="detailLevel">-</p>
+                        </div>
+                        <div id="detailKodeContainer" class="hidden">
+                            <span class="text-[10px] font-bold uppercase text-emerald-800">Kode Permintaan</span>
+                            <p class="font-semibold text-sm text-gray-800" id="detailKode">-</p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-emerald-800">Status Chat</span>
+                            <p class="font-semibold text-sm text-gray-800" id="detailStatusChat">-</p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-emerald-800">Status Sample</span>
+                            <p class="font-semibold text-sm text-gray-800" id="detailStatusSample">-</p>
+                        </div>
+                        <div class="col-span-2">
+                            <span class="text-[10px] font-bold uppercase text-emerald-800">Jenis Sample</span>
+                            <p class="font-semibold text-sm text-gray-800" id="detailJenisSample">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Video Links List -->
+                    <div>
+                        <h4 class="font-extrabold text-xs uppercase tracking-wider text-emerald-950 mb-3"><i class="fa-solid fa-film text-emerald-600 mr-1.5"></i> Video Links</h4>
+                        <div class="space-y-2" id="detailLinksList">
+                            <!-- Populated with JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. MODAL: EDIT DATA -->
+        <div id="editModal" class="fixed inset-0 bg-emerald-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden transition-all duration-300">
+            <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[85vh] overflow-y-auto shadow-2xl border border-emerald-100 transform scale-95 opacity-0 transition-all duration-300" id="editModalContent">
+                <!-- Header -->
+                <div class="bg-gradient-to-br from-emerald-600 to-teal-700 p-6 text-white sticky top-0 flex items-center justify-between z-10">
+                    <div>
+                        <h3 class="text-xl font-extrabold">Edit Data Affiliator</h3>
+                        <p class="text-xs text-emerald-100 mt-1" id="editModalSubtitle">Edit detail informasi tanpa membuat duplikasi data</p>
+                    </div>
+                    <button onclick="closeModal('editModal')" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-circle-xmark"></i></button>
+                </div>
+                <!-- Form Body -->
+                <form id="editForm" class="p-6 md:p-8 space-y-6" onsubmit="handleEditSubmit(event)">
+                    <input type="hidden" id="edit_id">
+                    <input type="hidden" id="edit_platform">
+                    <input type="hidden" id="edit_pic">
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Tanggal</label>
+                            <input type="date" required id="edit_tanggal" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Username Affiliator</label>
+                            <input type="text" required id="edit_username" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 text-xs">
+                        </div>
+                        <div id="edit_level_wrapper">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Level</label>
+                            <select id="edit_level" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 text-xs">
+                                <option value="">Pilih Level (1-8)</option>
+                                <option value="1">Level 1</option>
+                                <option value="2">Level 2</option>
+                                <option value="3">Level 3</option>
+                                <option value="4">Level 4</option>
+                                <option value="5">Level 5</option>
+                                <option value="6">Level 6</option>
+                                <option value="7">Level 7</option>
+                                <option value="8">Level 8</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">WhatsApp</label>
+                            <input type="text" required id="edit_whatsapp" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Jenis Sample</label>
+                            <input type="text" required id="edit_jenis_sample" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">GMV</label>
+                            <input type="text" required id="edit_gmv" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Marketplace</label>
+                            <select required id="edit_marketplace" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 text-xs">
+                                <!-- Populated dynamically based on platform -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Status Chat</label>
+                            <select required id="edit_status_chat" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 text-xs">
+                                <option value="Respon">Respon</option>
+                                <option value="Tidak Respon">Tidak Respon</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Status Sample</label>
+                            <select required id="edit_status_sample" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 text-xs">
+                                <option value="Belum Proses">Belum Proses</option>
+                                <option value="Proses">Proses</option>
+                                <option value="Sudah Di Kirim">Sudah Di Kirim</option>
+                            </select>
+                        </div>
+                        <div id="edit_kode_wrapper">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">Kode Permintaan Sample</label>
+                            <input type="text" id="edit_kode_permintaan" class="block w-full p-3 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 text-xs">
+                        </div>
+                    </div>
+
+                    <!-- Video Links inside Edit Frame -->
+                    <div class="border border-emerald-100 rounded-2xl p-4 bg-emerald-50/30">
+                        <h4 class="font-bold text-xs uppercase tracking-wider text-emerald-900 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-link text-emerald-600"></i> Edit Link Video Dokumentasi
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Dynamic loop for Edit Links -->
+                            <script>
+                                for(let i=1; i<=10; i++) {
+                                    document.write(`
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-gray-500 mb-1">Link Video ${i}</label>
+                                            <input type="url" id="edit_link${i}" class="block w-full p-2.5 border border-emerald-100 rounded-lg focus:ring-1 focus:ring-emerald-500 text-xs" placeholder="https://...">
+                                        </div>
+                                    `);
+                                }
+                            </script>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-4 rounded-xl shadow-lg transition duration-150">
+                        <i class="fa-solid fa-square-check mr-2"></i> Perbarui Data & Simpan
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CORE LOGIC JAVASCRIPT -->
+    <script>
+        // GLOBALS & STATE
+        let currentUser = null;
+        let activePlatform = 'tiktok'; // 'tiktok' or 'shopee'
+        let fullDatabase = { tiktok: [], shopee: [] };
+
+        // Dummy Data for Preview Mode
+        const DUMMY_LOGIN = [
+            { username: "admin", password: "edudigital", nama: "Ferry Wardhana", role: "admin" },
+            { username: "peserta", password: "edudigital", nama: "Nadia Syifa (PIC)", role: "user" }
+        ];
+
+        const DUMMY_TIKTOK = [
+            {
+                id: "TK-101", tanggal: "2026-05-18", username: "nadia.affiliate11", level: "3", pic: "Nadia Syifa (PIC)",
+                whatsapp: "081234567890", jenis_sample: "Permen Matcha Coffee", gmv: "15JT", marketplace: "TKH808-1",
+                status_chat: "Respon", status_sample: "Sudah Di Kirim",
+                link1: "https://www.tiktok.com", link2: "https://www.tiktok.com", link3: "", link4: "", link5: "",
+                link6: "", link7: "", link8: "", link9: "", link10: ""
+            },
+            {
+                id: "TK-102", tanggal: "2026-05-19", username: "dllytpp_", level: "2", pic: "Ferry Wardhana",
+                whatsapp: "085859284581", jenis_sample: "Coffee Candy", gmv: "235.8RB", marketplace: "TK003",
+                status_chat: "Respon", status_sample: "Proses",
+                link1: "https://www.tiktok.com", link2: "", link3: "", link4: "", link5: "",
+                link6: "", link7: "", link8: "", link9: "", link10: ""
+            }
+        ];
+
+        const DUMMY_SHOPEE = [
+            {
+                id: "SP-201", tanggal: "2026-05-19", username: "rinahariyanti28", pic: "Nadia Syifa (PIC)",
+                whatsapp: "085878378921", jenis_sample: "Permen Matcha Coffee", gmv: "10JT-50JT", marketplace: "Shopee 10",
+                status_chat: "Respon", status_sample: "Proses", kode_permintaan: "1778986927010002098",
+                link1: "https://shopee.co.id", link2: "", link3: "", link4: "", link5: "",
+                link6: "", link7: "", link8: "", link9: "", link10: ""
+            }
+        ];
+
+        // ONLOAD INITIALIZATION
+        window.addEventListener('load', () => {
+            setupDynamicDropdowns();
+            initAppSelectors();
+
+            // Intercept Login Form
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+
+            // Handle session persistence
+            const cachedUser = sessionStorage.getItem('kol_user');
+            if (cachedUser) {
+                currentUser = JSON.parse(cachedUser);
+                launchWorkspace();
+            }
+        });
+
+        // POPUP MARKETPLACE DROPDOWNS
+        function setupDynamicDropdowns() {
+            // TikTok Marketplace Options (TK003, TK011, TKH808-1 s/d TKH808-50)
+            const tkSelect = document.getElementById('tk_marketplace');
+            for(let i=1; i<=50; i++) {
+                let opt = document.createElement('option');
+                opt.value = `TKH808-${i}`;
+                opt.textContent = `TKH808-${i}`;
+                tkSelect.appendChild(opt);
+            }
+
+            // Shopee Marketplace Options (Shopee 1 s/d Shopee 50)
+            const spSelect = document.getElementById('sp_marketplace');
+            for(let i=1; i<=50; i++) {
+                let opt = document.createElement('option');
+                opt.value = `Shopee ${i}`;
+                opt.textContent = `Shopee ${i}`;
+                spSelect.appendChild(opt);
+            }
+        }
+
+        // INITIALIZE NAVIGATION & ACTIONS
+        function initAppSelectors() {
+            // Navigation tabs toggle
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.getAttribute('data-target');
+                    
+                    // Toggle active classes on buttons
+                    tabBtns.forEach(b => {
+                        b.className = "tab-btn flex-1 min-w-[120px] hover:bg-emerald-600/10 text-emerald-800 hover:text-emerald-950 font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition duration-150";
+                    });
+                    btn.className = "tab-btn flex-1 min-w-[120px] bg-emerald-700 text-white shadow-md font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition duration-150";
+
+                    // Hide/Show sections
+                    document.querySelectorAll('.tab-content').forEach(sect => sect.classList.add('hidden'));
+                    document.getElementById(target).classList.remove('hidden');
+                });
+            });
+
+            // Platform Stats Switchers
+            const btnTk = document.getElementById('statTabTiktok');
+            const btnSp = document.getElementById('statTabShopee');
+
+            btnTk.addEventListener('click', () => {
+                activePlatform = 'tiktok';
+                btnTk.className = "flex-1 sm:flex-none px-4 py-2 font-bold text-xs rounded-lg bg-emerald-600 text-white shadow transition-all duration-150 flex items-center gap-1.5 justify-center";
+                btnSp.className = "flex-1 sm:flex-none px-4 py-2 font-semibold text-xs rounded-lg text-emerald-800 hover:bg-emerald-600/10 transition-all duration-150 flex items-center gap-1.5 justify-center";
+                document.getElementById('tablePlatformName').textContent = 'TikTok';
+                renderTable();
+                renderStats();
+            });
+
+            btnSp.addEventListener('click', () => {
+                activePlatform = 'shopee';
+                btnSp.className = "flex-1 sm:flex-none px-4 py-2 font-bold text-xs rounded-lg bg-emerald-600 text-white shadow transition-all duration-150 flex items-center gap-1.5 justify-center";
+                btnTk.className = "flex-1 sm:flex-none px-4 py-2 font-semibold text-xs rounded-lg text-emerald-800 hover:bg-emerald-600/10 transition-all duration-150 flex items-center gap-1.5 justify-center";
+                document.getElementById('tablePlatformName').textContent = 'Shopee';
+                renderTable();
+                renderStats();
+            });
+
+            // Logout Action
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                sessionStorage.clear();
+                currentUser = null;
+                document.getElementById('appWorkspace').classList.add('hidden');
+                document.getElementById('loginSection').classList.remove('hidden');
+            });
+        }
+
+        // CUSTOM SHOW LOADER
+        function showLoader(text) {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('appLoading').classList.remove('hidden');
+        }
+
+        // HIDE LOADER
+        function hideLoader() {
+            document.getElementById('appLoading').classList.add('hidden');
+        }
+
+        // GLOBAL NOTIFICATION
+        function showAlert(title, msg, type = 'info') {
+            const box = document.getElementById('alertBox');
+            const icon = document.getElementById('alertIcon');
+            const titleEl = document.getElementById('alertTitle');
+            const msgEl = document.getElementById('alertMsg');
+
+            box.className = "rounded-xl p-4 border flex items-start gap-3 transform transition-all duration-300";
+            if (type === 'success') {
+                box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+            } else if (type === 'error') {
+                box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                icon.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-600"></i>';
+            } else {
+                box.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-900');
+                icon.innerHTML = '<i class="fa-solid fa-circle-info text-blue-600"></i>';
+            }
+
+            titleEl.textContent = title;
+            msgEl.textContent = msg;
+            box.classList.remove('hidden');
+            box.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // LOGIN PROCESSOR
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('username').value.trim();
+            const p = document.getElementById('password').value;
+
+            showLoader("Memverifikasi kredensial...");
+
+            if (IS_PREVIEW) {
+                setTimeout(() => {
+                    const match = DUMMY_LOGIN.find(acc => acc.username.toLowerCase() === u.toLowerCase() && acc.password === p);
+                    if (match) {
+                        currentUser = match;
+                        sessionStorage.setItem('kol_user', JSON.stringify(currentUser));
+                        hideLoader();
+                        launchWorkspace();
+                    } else {
+                        hideLoader();
+                        showAlert("Gagal Masuk", "Username atau Password salah (Preview Mode).", "error");
+                    }
+                }, 800);
+            } else {
+                // Live GAS API Call
+                fetchAPI({ action: "login", username: u, password: p })
+                    .then(res => {
+                        hideLoader();
+                        if (res.success) {
+                            currentUser = res.user;
+                            sessionStorage.setItem('kol_user', JSON.stringify(currentUser));
+                            launchWorkspace();
+                        } else {
+                            showAlert("Gagal Masuk", res.message || "Username atau password tidak cocok.", "error");
+                        }
+                    })
+                    .catch(err => {
+                        hideLoader();
+                        showAlert("Kesalahan Server", "Tidak dapat terhubung ke Backend GAS. Silakan hubungi admin.", "error");
+                    });
+            }
+        }
+
+        // SERVER API FETCH CALL WRAPPER (WITH EXPONENTIAL BACKOFF)
+        async function fetchAPI(payload, retries = 5, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(GAS_URL, {
+                        method: "POST",
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        return await response.json();
+                    }
+                } catch (e) {
+                    if (i === retries - 1) throw e;
+                }
+                await new Promise(resolve => setTimeout(resolve, delay * Math.pow(2, i)));
+            }
+        }
+
+        // WORKSPACE LAUNCHER
+        function launchWorkspace() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('appWorkspace').classList.remove('hidden');
+
+            // Setup profile data
+            document.getElementById('userDisplayName').textContent = currentUser.nama;
+            document.getElementById('userRoleBadge').textContent = currentUser.role;
+
+            // Set PIC name auto-filled
+            document.getElementById('tk_pic').value = currentUser.nama;
+            document.getElementById('sp_pic').value = currentUser.nama;
+
+            loadMasterData();
+        }
+
+        // READ DATA FROM GAS / DUMMY
+        function loadMasterData() {
+            showLoader("Sinkronisasi database...");
+
+            if (IS_PREVIEW) {
+                setTimeout(() => {
+                    fullDatabase.tiktok = JSON.parse(JSON.stringify(DUMMY_TIKTOK));
+                    fullDatabase.shopee = JSON.parse(JSON.stringify(DUMMY_SHOPEE));
+                    normalizeData();
+                    hideLoader();
+                    renderTable();
+                    renderStats();
+                    showAlert("Preview Mode Aktif", "Aplikasi berjalan dengan data simulasi lokal.", "success");
+                }, 500);
+            } else {
+                fetchAPI({ action: "getData" })
+                    .then(res => {
+                        hideLoader();
+                        if (res.success) {
+                            fullDatabase.tiktok = res.tiktok || [];
+                            fullDatabase.shopee = res.shopee || [];
+                            normalizeData();
+                            renderTable();
+                            renderStats();
+                        } else {
+                            showAlert("Sinkronisasi Gagal", "Gagal memuat data dari database.", "error");
+                        }
+                    })
+                    .catch(err => {
+                        hideLoader();
+                        showAlert("Koneksi Error", "Gagal menghubungi API Database. Jalankan fungsi setupDatabase() di editor.", "error");
+                    });
+            }
+        }
+
+        // NORMALIZE & SANITIZE DATA (CRITICAL FOR PERFECT DATA MAPPING & SEAMLESS INTERACTIVITY)
+        function normalizeData() {
+            if (fullDatabase.tiktok) {
+                fullDatabase.tiktok.forEach((item, index) => {
+                    // Handle empty or blank header column names from CSV structures
+                    if (item[""] !== undefined && !item.id) {
+                        item.id = item[""];
+                    }
+                    if (!item.id || String(item.id).trim() === "" || String(item.id) === "undefined") {
+                        item.id = "TK-GEN-" + index;
+                    }
+                    // Sanitize IDs from special chars to avoid JS breakages in onclick attributes
+                    item.id = String(item.id).replace(/[^a-zA-Z0-9\-]/g, "_");
+
+                    // Fallbacks for empty properties
+                    item.tanggal = item.tanggal || "";
+                    item.username = item.username ? String(item.username).trim() : "no_username";
+                    item.pic = item.pic ? String(item.pic).trim() : "No PIC";
+                    item.whatsapp = item.whatsapp ? String(item.whatsapp).trim() : "-";
+                    item.jenis_sample = item.jenis_sample ? String(item.jenis_sample).trim() : "-";
+                    item.gmv = item.gmv ? String(item.gmv).trim() : "-";
+                    item.marketplace = item.marketplace ? String(item.marketplace).trim() : "-";
+                    item.status_chat = item.status_chat ? String(item.status_chat).trim() : "-";
+                    item.status_sample = item.status_sample ? String(item.status_sample).trim() : "Belum Proses";
+                    item.level = item.level ? String(item.level).trim() : "-";
+                });
+            }
+
+            if (fullDatabase.shopee) {
+                fullDatabase.shopee.forEach((item, index) => {
+                    if (!item.id || String(item.id).trim() === "" || String(item.id) === "undefined") {
+                        item.id = "SP-GEN-" + index;
+                    }
+                    item.id = String(item.id).replace(/[^a-zA-Z0-9\-]/g, "_");
+
+                    // Fallbacks for empty properties
+                    item.tanggal = item.tanggal || "";
+                    item.username = item.username ? String(item.username).trim() : "no_username";
+                    item.pic = item.pic ? String(item.pic).trim() : "No PIC";
+                    item.whatsapp = item.whatsapp ? String(item.whatsapp).trim() : "-";
+                    item.jenis_sample = item.jenis_sample ? String(item.jenis_sample).trim() : "-";
+                    item.gmv = item.gmv ? String(item.gmv).trim() : "-";
+                    item.marketplace = item.marketplace ? String(item.marketplace).trim() : "-";
+                    item.status_chat = item.status_chat ? String(item.status_chat).trim() : "-";
+                    item.status_sample = item.status_sample ? String(item.status_sample).trim() : "Belum Proses";
+                    item.kode_permintaan = item.kode_permintaan ? String(item.kode_permintaan).trim() : "-";
+                });
+            }
+        }
+
+        // GET ACTIVE SOURCE LIST (Tiktok / Shopee)
+        function getActiveList() {
+            return activePlatform === 'tiktok' ? fullDatabase.tiktok : fullDatabase.shopee;
+        }
+
+        // RENDERING SUMMARY STATS (ALL DATA VIEWABLE)
+        function renderStats() {
+            const list = getActiveList();
+            
+            // Statistik sekarang menunjukkan data global agar semua user melihat rangkuman yang sama
+            const total = list.length;
+            const respon = list.filter(item => item.status_chat === 'Respon').length;
+            const proses = list.filter(item => item.status_sample === 'Proses').length;
+            const dikirim = list.filter(item => item.status_sample === 'Sudah Di Kirim').length;
+
+            document.getElementById('statTotalKOL').textContent = total;
+            document.getElementById('statRespon').textContent = respon;
+            document.getElementById('statProses').textContent = proses;
+            document.getElementById('statDikirim').textContent = dikirim;
+        }
+
+        // RENDER TABLE DATA (ALL DATA VIEWABLE TO AVOID DUPLICATES / DOUBLE CHATS)
+        function renderTable() {
+            const list = getActiveList();
+            const tbody = document.getElementById('tableBody');
+            const noData = document.getElementById('noDataMessage');
+            tbody.innerHTML = '';
+
+            // Semua user (Admin & User) sekarang bisa melihat seluruh data agar tidak tumpang tindih chat
+            const filteredList = list;
+
+            if (filteredList.length === 0) {
+                noData.classList.remove('hidden');
+                return;
+            } else {
+                noData.classList.add('hidden');
+            }
+
+            filteredList.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-emerald-50/50 transition border-b border-emerald-50";
+
+                // Badges Design
+                let sampleBadge = '';
+                if (item.status_sample === 'Sudah Di Kirim') {
+                    sampleBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800"><i class="fa-solid fa-truck-fast mr-1"></i>Kirim</span>`;
+                } else if (item.status_sample === 'Proses') {
+                    sampleBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Proses</span>`;
+                } else {
+                    sampleBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-100 text-gray-700"><i class="fa-solid fa-clock mr-1"></i>Belum</span>`;
+                }
+
+                // Cek hak kepemilikan data untuk tombol Edit (Case-insensitive dan Trim)
+                const isOwner = item.pic && (
+                    item.pic.toLowerCase().trim() === currentUser.nama.toLowerCase().trim() || 
+                    item.pic.toLowerCase().trim() === currentUser.username.toLowerCase().trim()
+                );
+                
+                const canModify = currentUser.role === 'admin' || isOwner;
+                const canDelete = currentUser.role === 'admin';
+
+                tr.innerHTML = `
+                    <td class="py-3 px-6 font-semibold">${formatDate(item.tanggal)}</td>
+                    <td class="py-3 px-6 font-bold text-emerald-800 hover:text-emerald-900 cursor-pointer" onclick="viewDetail('${item.id}')">
+                        <i class="fa-solid fa-square-arrow-up-right text-[10px] mr-1"></i>${item.username}
+                    </td>
+                    <td class="py-3 px-6 font-medium text-gray-600">
+                        ${item.pic} ${isOwner ? '<span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded ml-1 font-bold">Saya</span>' : ''}
+                    </td>
+                    <td class="py-3 px-6">${sampleBadge}</td>
+                    <td class="py-3 px-6 text-center">
+                        <div class="inline-flex gap-1.5">
+                            <button onclick="viewDetail('${item.id}')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 p-2 rounded-lg transition" title="Lihat Detail">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            ${canModify ? `
+                            <button onclick="openEditModal('${item.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 p-2 rounded-lg transition" title="Edit Data">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>` : ''}
+                            ${canDelete ? `
+                            <button onclick="confirmDelete('${item.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-800 p-2 rounded-lg transition" title="Hapus Data">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>` : ''}
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // DATE FORMATTER helper
+        function formatDate(dateString) {
+            if(!dateString) return '-';
+            try {
+                // Parse either ISO form or normal slash format
+                const d = new Date(dateString);
+                if (isNaN(d.getTime())) return dateString;
+                return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            } catch(e) {
+                return dateString;
+            }
+        }
+
+        // FILTER SEARCH & STATUS
+        function filterTable() {
+            const query = document.getElementById('tableSearch').value.toLowerCase().trim();
+            const filterStat = document.getElementById('filterStatus').value;
+            const rows = document.querySelectorAll('#tableBody tr');
+            let matched = 0;
+
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                const sampleColText = row.querySelector('td:nth-child(4)').innerText; // Status Sample Badge string
+                
+                // Matches sample statuses explicitly (Belum, Proses, Kirim)
+                let matchesStatus = true;
+                if (filterStat !== "") {
+                    if (filterStat === "Belum Proses" && !sampleColText.includes("Belum")) matchesStatus = false;
+                    if (filterStat === "Proses" && !sampleColText.includes("Proses")) matchesStatus = false;
+                    if (filterStat === "Sudah Di Kirim" && !sampleColText.includes("Kirim")) matchesStatus = false;
+                }
+
+                const matchesQuery = text.includes(query);
+
+                if (matchesQuery && matchesStatus) {
+                    row.classList.remove('hidden');
+                    matched++;
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+
+            const noData = document.getElementById('noDataMessage');
+            if (matched === 0) noData.classList.remove('hidden');
+            else noData.classList.add('hidden');
+        }
+
+        // POP-UP / DETAILED WINDOW MODAL (MAPPED TO SHOW EXACT SUBMITTED DATA)
+        function viewDetail(id) {
+            const list = getActiveList();
+            const item = list.find(x => x.id === id);
+            if (!item) {
+                showAlert("Kesalahan", "Gagal memuat detail data KOL. ID tidak terdaftar.", "error");
+                return;
+            }
+
+            document.getElementById('detailBadgePlatform').textContent = activePlatform.toUpperCase();
+            document.getElementById('detailTitleUsername').textContent = `@${item.username}`;
+            document.getElementById('detailTanggal').textContent = formatDate(item.tanggal);
+            document.getElementById('detailPIC').textContent = item.pic;
+            document.getElementById('detailWA').textContent = item.whatsapp;
+
+            // WhatsApp link sanitization supporting Indonesian country code
+            let rawWA = String(item.whatsapp).replace(/[^0-9]/g, '');
+            if (rawWA.startsWith('0')) {
+                rawWA = '62' + rawWA.slice(1);
+            } else if (rawWA.startsWith('8')) {
+                rawWA = '62' + rawWA;
+            }
+            document.getElementById('detailWALink').href = rawWA ? `https://wa.me/${rawWA}` : '#';
+
+            document.getElementById('detailGMV').textContent = item.gmv;
+            document.getElementById('detailMarketplace').textContent = item.marketplace;
+            document.getElementById('detailStatusChat').textContent = item.status_chat;
+            document.getElementById('detailStatusSample').textContent = item.status_sample;
+            document.getElementById('detailJenisSample').textContent = item.jenis_sample;
+
+            if (activePlatform === 'tiktok') {
+                document.getElementById('detailLevelContainer').classList.remove('hidden');
+                document.getElementById('detailKodeContainer').classList.add('hidden');
+                document.getElementById('detailLevel').textContent = `Level ${item.level}`;
+            } else {
+                document.getElementById('detailLevelContainer').classList.add('hidden');
+                document.getElementById('detailKodeContainer').classList.remove('hidden');
+                document.getElementById('detailKode').textContent = item.kode_permintaan;
+            }
+
+            // Populate Links Loop
+            const linksContainer = document.getElementById('detailLinksList');
+            linksContainer.innerHTML = '';
+            let linkCount = 0;
+
+            for(let i=1; i<=10; i++) {
+                const url = item[`link${i}`];
+                if (url && url.trim() !== '') {
+                    linkCount++;
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.target = "_blank";
+                    a.className = "flex items-center gap-3 p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-100 text-emerald-800 hover:text-emerald-950 transition duration-150 break-all";
+                    a.innerHTML = `<i class="fa-solid fa-circle-play text-lg text-emerald-600"></i> <div class="text-xs font-semibold">Video Link ${i}: <span class="font-normal text-gray-500">${url}</span></div>`;
+                    linksContainer.appendChild(a);
+                }
+            }
+
+            if (linkCount === 0) {
+                linksContainer.innerHTML = `<p class="text-xs text-gray-400 italic"><i class="fa-solid fa-circle-exclamation mr-1"></i>Belum ada link video dokumentasi yang dilampirkan.</p>`;
+            }
+
+            openModal('detailModal');
+        }
+
+        // MODAL TOGGLES
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const content = document.getElementById(`${modalId}Content`);
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+            }, 10);
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const content = document.getElementById(`${modalId}Content`);
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200);
+        }
+
+        // TIKTOK NEW ENTRY FORM
+        function handleTiktokSubmit(e) {
+            e.preventDefault();
+            const entry = {
+                id: "TK-" + Date.now(),
+                tanggal: document.getElementById('tk_tanggal').value,
+                username: document.getElementById('tk_username').value.trim(),
+                level: document.getElementById('tk_level').value,
+                pic: currentUser.nama,
+                whatsapp: document.getElementById('tk_whatsapp').value.trim(),
+                jenis_sample: document.getElementById('tk_jenis_sample').value.trim(),
+                gmv: document.getElementById('tk_gmv').value.trim(),
+                marketplace: document.getElementById('tk_marketplace').value,
+                status_chat: document.getElementById('tk_status_chat').value,
+                status_sample: document.getElementById('tk_status_sample').value
+            };
+
+            for(let i=1; i<=10; i++) {
+                entry[`link${i}`] = document.getElementById(`tk_link${i}`).value.trim();
+            }
+
+            showLoader("Menyimpan data TikTok...");
+
+            if (IS_PREVIEW) {
+                setTimeout(() => {
+                    fullDatabase.tiktok.unshift(entry);
+                    normalizeData();
+                    hideLoader();
+                    document.getElementById('tiktokForm').reset();
+                    // Refill static PIC
+                    document.getElementById('tk_pic').value = currentUser.nama;
+                    // Trigger Tab switch back
+                    document.querySelector('[data-target="tabDashboard"]').click();
+                    activePlatform = 'tiktok';
+                    renderTable();
+                    renderStats();
+                    showAlert("Penyimpanan Berhasil", `Data TikTok untuk KOL @${entry.username} berhasil disimpan.`, "success");
+                }, 800);
+            } else {
+                fetchAPI({ action: "addData", platform: "tiktok", data: entry })
+                    .then(res => {
+                        hideLoader();
+                        if (res.success) {
+                            document.getElementById('tiktokForm').reset();
+                            document.getElementById('tk_pic').value = currentUser.nama;
+                            document.querySelector('[data-target="tabDashboard"]').click();
+                            loadMasterData();
+                        } else {
+                            showAlert("Gagal Menyimpan", res.message || "Gagal menyimpan data ke Google Sheets.", "error");
+                        }
+                    })
+                    .catch(err => {
+                        hideLoader();
+                        showAlert("Kesalahan Server", "Tidak dapat menyimpan data baru.", "error");
+                    });
+            }
+        }
+
+        // SHOPEE NEW ENTRY FORM
+        function handleShopeeSubmit(e) {
+            e.preventDefault();
+            const entry = {
+                id: "SP-" + Date.now(),
+                tanggal: document.getElementById('sp_tanggal').value,
+                username: document.getElementById('sp_username').value.trim(),
+                pic: currentUser.nama,
+                whatsapp: document.getElementById('sp_whatsapp').value.trim(),
+                jenis_sample: document.getElementById('sp_jenis_sample').value.trim(),
+                gmv: document.getElementById('sp_gmv').value.trim(),
+                marketplace: document.getElementById('sp_marketplace').value,
+                status_chat: document.getElementById('sp_status_chat').value,
+                status_sample: document.getElementById('sp_status_sample').value,
+                kode_permintaan: document.getElementById('sp_kode_permintaan').value.trim()
+            };
+
+            for(let i=1; i<=10; i++) {
+                entry[`link${i}`] = document.getElementById(`sp_link${i}`).value.trim();
+            }
+
+            showLoader("Menyimpan data Shopee...");
+
+            if (IS_PREVIEW) {
+                setTimeout(() => {
+                    fullDatabase.shopee.unshift(entry);
+                    normalizeData();
+                    hideLoader();
+                    document.getElementById('shopeeForm').reset();
+                    document.getElementById('sp_pic').value = currentUser.nama;
+                    document.querySelector('[data-target="tabDashboard"]').click();
+                    activePlatform = 'shopee';
+                    renderTable();
+                    renderStats();
+                    showAlert("Penyimpanan Berhasil", `Data Shopee untuk KOL @${entry.username} berhasil disimpan.`, "success");
+                }, 800);
+            } else {
+                fetchAPI({ action: "addData", platform: "shopee", data: entry })
+                    .then(res => {
+                        hideLoader();
+                        if (res.success) {
+                            document.getElementById('shopeeForm').reset();
+                            document.getElementById('sp_pic').value = currentUser.nama;
+                            document.querySelector('[data-target="tabDashboard"]').click();
+                            loadMasterData();
+                        } else {
+                            showAlert("Gagal Menyimpan", res.message || "Gagal menyimpan data ke Google Sheets.", "error");
+                        }
+                    })
+                    .catch(err => {
+                        hideLoader();
+                        showAlert("Kesalahan Server", "Tidak dapat menyimpan data baru.", "error");
+                    });
+            }
+        }
+
+        // OPEN EDIT SYSTEM WINDOW
+        function openEditModal(id) {
+            const list = getActiveList();
+            const item = list.find(x => x.id === id);
+            if(!item) return;
+
+            // Verifikasi bahwa user tersebut berhak mengubah data ini (Admin atau pembuat data asli)
+            const isOwner = item.pic && (
+                item.pic.toLowerCase().trim() === currentUser.nama.toLowerCase().trim() || 
+                item.pic.toLowerCase().trim() === currentUser.username.toLowerCase().trim()
+            );
+            const canModify = currentUser.role === 'admin' || isOwner;
+
+            if (!canModify) {
+                showAlert("Akses Ditolak", "Anda hanya diperbolehkan mengedit data yang Anda buat sendiri.", "error");
+                return;
+            }
+
+            document.getElementById('edit_id').value = item.id;
+            document.getElementById('edit_platform').value = activePlatform;
+            document.getElementById('edit_tanggal').value = item.tanggal;
+            document.getElementById('edit_username').value = item.username;
+            document.getElementById('edit_whatsapp').value = item.whatsapp;
+            document.getElementById('edit_jenis_sample').value = item.jenis_sample;
+            document.getElementById('edit_gmv').value = item.gmv;
+            document.getElementById('edit_status_chat').value = item.status_chat;
+            document.getElementById('edit_status_sample').value = item.status_sample;
+            document.getElementById('edit_pic').value = item.pic; // mempertahankan PIC asli pembuat data
+
+            // Populate marketplace selections based on active platform
+            const editMarketplace = document.getElementById('edit_marketplace');
+            editMarketplace.innerHTML = '';
+            
+            if (activePlatform === 'tiktok') {
+                document.getElementById('edit_level_wrapper').classList.remove('hidden');
+                document.getElementById('edit_kode_wrapper').classList.add('hidden');
+                document.getElementById('edit_level').value = item.level;
+                document.getElementById('edit_level').required = true;
+                document.getElementById('edit_kode_permintaan').required = false;
+
+                // Loop choices
+                const tkOpts = ['TK003', 'TK011'];
+                for(let i=1; i<=50; i++) tkOpts.push(`TKH808-${i}`);
+                tkOpts.forEach(o => {
+                    let opt = document.createElement('option');
+                    opt.value = o;
+                    opt.textContent = o;
+                    editMarketplace.appendChild(opt);
+                });
+            } else {
+                document.getElementById('edit_level_wrapper').classList.add('hidden');
+                document.getElementById('edit_kode_wrapper').classList.remove('hidden');
+                document.getElementById('edit_level').required = false;
+                document.getElementById('edit_kode_permintaan').value = item.kode_permintaan;
+                document.getElementById('edit_kode_permintaan').required = true;
+
+                const spOpts = [];
+                for(let i=1; i<=50; i++) spOpts.push(`Shopee ${i}`);
+                spOpts.forEach(o => {
+                    let opt = document.createElement('option');
+                    opt.value = o;
+                    opt.textContent = o;
+                    editMarketplace.appendChild(opt);
+                });
+            }
+
+            editMarketplace.value = item.marketplace;
+
+            // Fill up video links
+            for(let i=1; i<=10; i++) {
+                document.getElementById(`edit_link${i}`).value = item[`link${i}`] || '';
+            }
+
+            document.getElementById('editModalSubtitle').textContent = `Mengedit data milik PIC: ${item.pic}`;
+            openModal('editModal');
+        }
+
+        // SAVE UPDATED ENTRY (NO DUPLICATION METHOD)
+        function handleEditSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit_id').value;
+            const platform = document.getElementById('edit_platform').value;
+
+            const updated = {
+                id: id,
+                tanggal: document.getElementById('edit_tanggal').value,
+                username: document.getElementById('edit_username').value.trim(),
+                pic: document.getElementById('edit_pic').value, // maintain owner
+                whatsapp: document.getElementById('edit_whatsapp').value.trim(),
+                jenis_sample: document.getElementById('edit_jenis_sample').value.trim(),
+                gmv: document.getElementById('edit_gmv').value.trim(),
+                marketplace: document.getElementById('edit_marketplace').value,
+                status_chat: document.getElementById('edit_status_chat').value,
+                status_sample: document.getElementById('edit_status_sample').value
+            };
+
+            if (platform === 'tiktok') {
+                updated.level = document.getElementById('edit_level').value;
+            } else {
+                updated.kode_permintaan = document.getElementById('edit_kode_permintaan').value.trim();
+            }
+
+            for(let i=1; i<=10; i++) {
+                updated[`link${i}`] = document.getElementById(`edit_link${i}`).value.trim();
+            }
+
+            showLoader("Menyimpan pembaruan...");
+
+            if (IS_PREVIEW) {
+                setTimeout(() => {
+                    const list = platform === 'tiktok' ? fullDatabase.tiktok : fullDatabase.shopee;
+                    const idx = list.findIndex(x => x.id === id);
+                    if (idx !== -1) {
+                        list[idx] = updated; // Replace without duplication
+                    }
+                    hideLoader();
+                    closeModal('editModal');
+                    renderTable();
+                    renderStats();
+                    showAlert("Pembaruan Berhasil", `Data KOL @${updated.username} berhasil diperbarui.`, "success");
+                }, 800);
+            } else {
+                fetchAPI({ action: "editData", platform: platform, data: updated })
+                    .then(res => {
+                        hideLoader();
+                        if (res.success) {
+                            closeModal('editModal');
+                            loadMasterData();
+                            showAlert("Pembaruan Berhasil", `Data @${updated.username} telah diperbarui di database.`, "success");
+                        } else {
+                            showAlert("Gagal Mengedit", res.message || "Terjadi kendala saat memperbarui database.", "error");
+                        }
+                    })
+                    .catch(err => {
+                        hideLoader();
+                        showAlert("Kesalahan Server", "Tidak dapat mengirim perubahan data.", "error");
+                    });
+            }
+        }
+
+        // DELETE SYSTEM ACTION
+        function confirmDelete(id) {
+            if (currentUser.role !== 'admin') {
+                showAlert("Akses Ditolak", "Hanya Administrator yang memiliki wewenang untuk menghapus data.", "error");
+                return;
+            }
+
+            const list = getActiveList();
+            const item = list.find(x => x.id === id);
+            if (!item) return;
+
+            // Custom secure browser UI instead of alert/confirm dialog
+            const confirmation = confirm(`PENTING: Apakah Anda yakin ingin menghapus data KOL @${item.username} secara permanen? Tindakan ini tidak dapat dibatalkan.`);
+            if (confirmation) {
+                showLoader("Menghapus data...");
+                if (IS_PREVIEW) {
+                    setTimeout(() => {
+                        if (activePlatform === 'tiktok') {
+                            fullDatabase.tiktok = fullDatabase.tiktok.filter(x => x.id !== id);
+                        } else {
+                            fullDatabase.shopee = fullDatabase.shopee.filter(x => x.id !== id);
+                        }
+                        hideLoader();
+                        renderTable();
+                        renderStats();
+                        showAlert("Berhasil Dihapus", `Data KOL @${item.username} telah dihapus dari sistem.`, "success");
+                    }, 800);
+                } else {
+                    fetchAPI({ action: "deleteData", platform: activePlatform, id: id })
+                        .then(res => {
+                            hideLoader();
+                            if (res.success) {
+                                loadMasterData();
+                                showAlert("Berhasil Dihapus", `Data KOL @${item.username} telah dihapus dari database.`, "success");
+                            } else {
+                                showAlert("Gagal Menghapus", res.message || "Terjadi kesalahan saat menghapus baris data.", "error");
+                            }
+                        })
+                        .catch(err => {
+                            hideLoader();
+                            showAlert("Kesalahan Server", "Tidak dapat menghapus data.", "error");
+                        });
+                }
+            }
+        }
+
+        // EXPORT TO EXCEL (EXPORTS ALL DATA ACCORDING TO DASHBOARD VIEW)
+        function exportToExcel() {
+            const list = getActiveList();
+
+            if (list.length === 0) {
+                showAlert("Gagal Ekspor", "Tidak ada data untuk diekspor saat ini.", "error");
+                return;
+            }
+
+            // Clean format list for sheets
+            const formatted = list.map((item, index) => {
+                const data = {
+                    "No": index + 1,
+                    "Tanggal": item.tanggal,
+                    "Username Affiliator": item.username,
+                    "PIC": item.pic,
+                    "WhatsApp": item.whatsapp,
+                    "Jenis Sample": item.jenis_sample,
+                    "GMV": item.gmv,
+                    "Marketplace": item.marketplace,
+                    "Status Chat": item.status_chat,
+                    "Status Sample": item.status_sample
+                };
+                if (activePlatform === 'tiktok') {
+                    data["Level KOL"] = "Level " + item.level;
+                } else {
+                    data["Kode Permintaan"] = item.kode_permintaan;
+                }
+                
+                // Add links in columns
+                for (let i = 1; i <= 10; i++) {
+                    data[`Link Video ${i}`] = item[`link${i}`] || '';
+                }
+                return data;
+            });
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(formatted);
+            XLSX.utils.book_append_sheet(wb, ws, activePlatform.toUpperCase());
+            
+            // Trigger browser save
+            const fileName = `KOL_H818_${activePlatform.toUpperCase()}_${new Date().toISOString().slice(0,10)}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        }
+
+        // EXPORT TO PDF (EXPORTS ALL DATA ACCORDING TO DASHBOARD VIEW)
+        function exportToPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('l', 'mm', 'a4'); // Landscape format
+
+            const list = getActiveList();
+
+            if (list.length === 0) {
+                showAlert("Gagal Ekspor", "Tidak ada data untuk dibuat PDF saat ini.", "error");
+                return;
+            }
+
+            // Head Table Config
+            const headers = [["No", "Tanggal", "Username Affiliator", "PIC", "WhatsApp", "Marketplace", "Status Chat", "Status Sample"]];
+            const dataRows = list.map((item, idx) => [
+                idx + 1,
+                item.tanggal,
+                item.username,
+                item.pic,
+                item.whatsapp,
+                item.marketplace,
+                item.status_chat,
+                item.status_sample
+            ]);
+
+            // Add Header Title Info
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(16);
+            doc.setTextColor(16, 185, 129); // Emerald Theme Primary
+            doc.text(`LAPORAN MONITORING KOL ${activePlatform.toUpperCase()} - PANEL H818`, 14, 15);
+            
+            doc.setFont("Helvetica", "normal");
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text(`Dicetak oleh: ${currentUser.nama} (${currentUser.role.toUpperCase()}) | Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')}`, 14, 21);
+
+            doc.autoTable({
+                head: headers,
+                body: dataRows,
+                startY: 26,
+                theme: 'striped',
+                headStyles: { fillColor: [16, 185, 129] }, // Emerald Green Header
+                styles: { fontSize: 8.5 },
+                columnStyles: {
+                    0: { cellWidth: 10 },
+                    2: { fontStyle: 'bold' }
+                }
+            });
+
+            const fileName = `KOL_H818_${activePlatform.toUpperCase()}_${new Date().toISOString().slice(0,10)}.pdf`;
+            doc.save(fileName);
+        }
+    </script>
+</body>
+</html>
